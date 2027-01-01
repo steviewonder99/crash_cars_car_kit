@@ -7,7 +7,7 @@
 bl_info = {
     "name": "Crash Cars car tool",
     "author": "Crash Cars",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (3, 6, 0),
     "location": "3D View > Sidebar (N) > Crash Cars",
     "description": "Splits a car into parts and writes the models, materials and prefab for a Crash Cars car in s&box",
@@ -38,12 +38,12 @@ PARTS = [
     ("wheel_fr", "Wheel front right", "Tire, rim and brake disc of the front right wheel"),
     ("wheel_rl", "Wheel rear left", "Tire, rim and brake disc of the rear left wheel"),
     ("wheel_rr", "Wheel rear right", "Tire, rim and brake disc of the rear right wheel"),
-    ("hood", "Hood", "Hinges at the windshield"),
-    ("trunk", "Trunk or tailgate", "Hinges at the top, or at the bottom with Tailgate ticked"),
-    ("door_l", "Door left (front)", "Hinges at its front edge"),
-    ("door_r", "Door right (front)", "Hinges at its front edge"),
-    ("door_rl", "Door rear left", "Hinges at its front edge"),
-    ("door_rr", "Door rear right", "Hinges at its front edge"),
+    ("hood", "Hood", "Opens at the windshield, unless you pick something else under How they open"),
+    ("trunk", "Trunk or tailgate", "Opens at the top, or at the bottom with Tailgate ticked"),
+    ("door_l", "Door left (front)", "Opens at its front edge, unless you pick something else under How they open"),
+    ("door_r", "Door right (front)", "Opens at its front edge, unless you pick something else under How they open"),
+    ("door_rl", "Door rear left", "Opens at its front edge, unless you pick something else under How they open"),
+    ("door_rr", "Door rear right", "Opens at its front edge, unless you pick something else under How they open"),
     ("mirror_l", "Mirror left", "Goes with the left door"),
     ("mirror_r", "Mirror right", "Goes with the right door"),
     ("bumper_f", "Bumper front", ""),
@@ -55,17 +55,39 @@ PARTS = [
     ("spoiler", "Spoiler", "Goes with the trunk"),
     ("barn_l", "Cargo door left", "Back door of a van, hinged at the side"),
     ("barn_r", "Cargo door right", "Back door of a van, hinged at the side"),
-    ("extra_1", "Extra 1", "Any other bit that can break off, like a side skirt"),
+    ("extra_1", "Extra 1", "Any other bit that can break off, like a side skirt. Or one more door or hatch, if you pick a way to open it"),
     ("extra_2", "Extra 2", "Any other bit that can break off"),
     ("extra_3", "Extra 3", "Any other bit that can break off"),
     ("glass", "Windows (own model)", "The windshield, rear window and other glass that is not on a door or the trunk"),
     ("headlights", "Headlights (own model)", "Headlights that are not on a bumper or fender"),
     ("taillights", "Tail lights (own model)", "Tail lights that are not on a bumper or the trunk"),
+    # New ones always at the end: a .blend keeps the place in this list, not the name
+    ("extra_4", "Extra 4", "Any other bit that can break off"),
+    ("extra_5", "Extra 5", "Any other bit that can break off"),
+    ("extra_6", "Extra 6", "Any other bit that can break off"),
 ]
 PART_NAMES = {p[0]: p[1] for p in PARTS}
 WHEELS = ("wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr")
 PIECES = ("glass", "headlights", "taillights")
 PANELS = [p[0] for p in PARTS if p[0] not in ("NONE", "body") + WHEELS + PIECES]
+
+# How a part can open: the names in Crash Cars (Opens on its Car Hinge), and the edge the hinge is on
+OPENS = [
+    ("FrontEdge", "Front edge", "Hinged at the edge nearest the front of the car"),
+    ("RearEdge", "Rear edge", "Hinged at the edge nearest the back of the car: rear-hinged doors, the usual for a hood"),
+    ("LeftEdge", "Left edge", "Hinged at the car's left side"),
+    ("RightEdge", "Right edge", "Hinged at the car's right side"),
+    ("TopEdge", "Top edge", "Hinged at the top: gullwing doors"),
+    ("BottomEdge", "Bottom edge", "Hinged at the bottom: a tailgate"),
+    ("Scissor", "Scissor", "A door that swings up around its front corner"),
+    ("Slide", "Slides back", "A door that slides towards the back of the car, like on a van"),
+    ("RedArrow", "Around its marker", "Turns around the arrow of its hinge marker. Add the marker, then move and turn it"),
+]
+USUAL = [("Usual", "The usual way", "Doors at their front edge, the hood at the windshield, the trunk at the top, cargo doors at their outer edge")]
+BREAKS = [("None", "Doesn't open", "It only breaks off")]
+EDGES = {"FrontEdge": (1, 0, 0), "RearEdge": (-1, 0, 0), "LeftEdge": (0, 1, 0), "RightEdge": (0, -1, 0), "TopEdge": (0, 0, 1), "BottomEdge": (0, 0, -1)}
+CAN_OPEN = ["hood", "trunk", "door_l", "door_r", "door_rl", "door_rr", "barn_l", "barn_r"] + [p for p in PANELS if p.startswith("extra_")]
+HINGE = "hinge_"  # an empty called hinge_door_l is where the left door's hinge is
 
 LOOKS = [
     ("PAINT", "Paint", "The body colour. The Painter and the Colour tool work on it, and it scratches"),
@@ -318,6 +340,59 @@ def inch_box(b):
     return Vector((lo.x, hi.y, lo.z)), Vector((hi.x, lo.y, hi.z))
 
 
+def opens_of(s, part):
+    return getattr(s, "opens_" + part)
+
+
+def hinge_marker(part):
+    return next((o for o in bpy.context.scene.objects if o.type == "EMPTY" and o.name.split(".")[0] == HINGE + part), None)
+
+
+def facing(part, b, tailgate):
+    """The way a part faces, in inches. The side away from its hinge goes that way. The same rules as in Crash Cars."""
+    size, mid = b[1] - b[0], middle(b)
+    if part.startswith("door_"):
+        return Vector((0, -1 if part in ("door_r", "door_rr") else 1, 0))
+    if part == "hood":
+        return Vector((0, 0, 1))
+    if part.startswith("barn_") or (part == "trunk" and tailgate):
+        return Vector((-1, 0, 0))
+    if size.z <= size.x and size.z <= size.y:
+        return Vector((0, 0, 1))
+    if size.x <= size.y:
+        return Vector((1 if mid.x > 0 and part != "trunk" else -1, 0, 0))
+    return Vector((0, 1 if mid.y > 0 else -1, 0))
+
+
+def fits(part, opens, b, tailgate):
+    """A part has no hinge edge on the side it faces: a hood that lies flat has no top edge."""
+    return opens not in EDGES or abs(Vector(EDGES[opens]).dot(facing(part, b, tailgate))) < 0.5
+
+
+def hinge_spot(part, opens, points, b, tailgate):
+    """Where the game would put this hinge by itself, near enough to start moving it from there."""
+    face, mid = facing(part, b, tailgate), middle(b)
+    if opens == "Usual":
+        opens = {"hood": "RearEdge", "trunk": "BottomEdge" if tailgate else "FrontEdge", "barn_l": "LeftEdge", "barn_r": "RightEdge"}.get(part, "FrontEdge")
+    if opens in ("Scissor", "Slide"):
+        opens = "FrontEdge"
+    if opens not in EDGES or not fits(part, opens, b, tailgate):
+        return mid
+    edge = Vector(EDGES[opens])
+    side = edge.x != 0 and face.y != 0
+    height = b[1].z - b[0].z
+    low, high = (b[0].z + height * 0.15, b[0].z + height * 0.5) if side else (-1e9, 1e9)  # below the window, where a door's hinges are
+    near = [p for p in points if low <= p.z <= high] or points
+    far = max(p.dot(edge) for p in near)
+    inner = -1 if edge.z > 0 and face.y != 0 else 1  # a gullwing door reaches onto the roof and is hinged there
+    outer = max(p.dot(face) * inner for p in near if p.dot(edge) >= far - 3)
+    spot = mid.copy()
+    if side:
+        spot.z = (low + high) / 2
+    spot += edge * (far - 1 - spot.dot(edge))
+    return spot + face * ((outer - 1.5) * inner - spot.dot(face))
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # The check
 # ---------------------------------------------------------------------------------------------------------------------
@@ -388,6 +463,24 @@ def check(scene):
     for p, b in boxes.items():
         if p not in WHEELS and b[0].z < -1:
             warn(f"{PART_NAMES[p]}: it goes {-b[0].z:.1f} inches into the ground")
+
+    for p in CAN_OPEN:
+        mark = hinge_marker(p)
+        if p not in parts:
+            if mark:
+                warn(f"{mark.name}: there is no {PART_NAMES[p]}, so this hinge does nothing")
+            continue
+        how = opens_of(s, p)
+        if how == "RedArrow" and not mark:
+            warn(f"{PART_NAMES[p]}: it opens around its marker, but it has none. Press the button beside it under How they open")
+        elif how == "None" and mark:
+            warn(f"{mark.name}: {PART_NAMES[p]} doesn't open. Pick a way under How they open")
+        elif not fits(p, how, boxes[p], s.tailgate):
+            warn(f"{PART_NAMES[p]}: it has no {dict((o[0], o[1]) for o in OPENS)[how].lower()} to hinge at, so it opens the usual way")
+    for o in scene.objects:
+        name = o.name.split(".")[0]
+        if o.type == "EMPTY" and name.startswith(HINGE) and name[len(HINGE):] not in CAN_OPEN:
+            warn(f"{o.name}: only doors, the hood, the trunk and extras can have a hinge")
 
     looks, bare, no_uv, tris = {}, [], [], 0
     for p, objects in parts.items():
@@ -882,6 +975,21 @@ def write_prefab(scene, path, rel, boxes, spots, parts, m):
         c["Kind"] = kind
         c["AttachedTo"] = places[name][1] if places[name][1] in panels else ""
         points.append(p)
+    for part in CAN_OPEN:
+        how, mark = opens_of(s, part), hinge_marker(part)
+        if part not in parts or how == "None" or (how == "Usual" and not mark):
+            continue
+        p = json.loads(json.dumps(template))
+        p["__guid"] = str(uuid.uuid4())
+        p["Name"] = HINGE + part
+        p["Position"], p["Rotation"] = "0,0,0", "0,0,0,1"  # at the car's middle: the game finds the spot
+        if mark:
+            at = m @ mark.matrix_world
+            p["Position"] = numbers(inches(at.translation))
+            turn = Vector((1, 0, 0)).rotation_difference(inches(at.to_3x3() @ Vector((0, 0, 1))).normalized())
+            p["Rotation"] = ",".join(f"{round(x, 6):g}" for x in (turn.x, turn.y, turn.z, turn.w))
+        p["Components"] = [{"__type": "CrashCarHinge", "__guid": str(uuid.uuid4()), "__enabled": True, "Flags": 0, "Part": part, "Opens": how, "Furthest": 0}]
+        points.append(p)
     root["Children"] = seats[:1] + points + seats[1:]
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2)
@@ -960,7 +1068,7 @@ def export(scene, only_models=False):
         if only_models and os.path.exists(prefab):
             pass
         elif os.path.exists(prefab) and not s.redo_prefab:
-            log.append("The prefab was already there and stayed as it is. Tick 'Write the prefab again' if the parts changed, or type the new part into Panels on its Custom Car component")
+            log.append("The prefab was already there and stayed as it is. Tick 'Write the prefab again' if the parts or hinges changed, or change them on the prefab: Panels on its Custom Car, and the objects with a Car Hinge")
         else:
             write_prefab(scene, prefab, rel, boxes, spots, parts, m)
             write_entity(s, os.path.join(root, s.car_id + ".sent"), rel)
@@ -1078,6 +1186,38 @@ class CRASHCARS_OT_markers(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class CRASHCARS_OT_hinge(bpy.types.Operator):
+    """Add an empty where this part's hinge is, or select the one that is there. Move it and the hinge moves along. It only has to be right if you want the hinge somewhere else"""
+    bl_idname = "crash_cars.hinge"
+    bl_label = "Hinge marker"
+    bl_options = {"REGISTER", "UNDO"}
+    part: bpy.props.StringProperty()
+
+    def execute(self, context):
+        scene, s = context.scene, context.scene.crash_cars
+        e = hinge_marker(self.part)
+        if not e:
+            parts = parts_of(scene)
+            if self.part not in parts or not all(w in parts for w in WHEELS):
+                self.report({"ERROR"}, "Set this part and the four wheels first")
+                return {"CANCELLED"}
+            m = to_car(scene)
+            points = [inches(m @ c) for c in world_corners(parts[self.part])]
+            p = hinge_spot(self.part, opens_of(s, self.part), points, box(points), s.tailgate)
+            e = bpy.data.objects.new(HINGE + self.part, None)
+            e.empty_display_type = "SINGLE_ARROW"
+            e.empty_display_size = 0.3 / max(s.size, 1e-6)
+            e.show_name = True
+            e.show_in_front = True
+            e.location = m.inverted() @ Vector((-p.y / INCH, p.x / INCH, p.z / INCH))
+            scene.collection.objects.link(e)
+        if context.mode == "OBJECT":
+            bpy.ops.object.select_all(action="DESELECT")
+            e.select_set(True)
+            context.view_layer.objects.active = e
+        return {"FINISHED"}
+
+
 class CRASHCARS_OT_check(bpy.types.Operator):
     """Look for mistakes without writing anything"""
     bl_idname = "crash_cars.check"
@@ -1140,6 +1280,8 @@ class CrashCarsSettings(bpy.types.PropertyGroup):
     headlamps: bpy.props.EnumProperty(name="Headlights", items=LAMPS)
     taillamps: bpy.props.EnumProperty(name="Tail lights", items=LAMPS)
     part: bpy.props.EnumProperty(name="Part", items=PARTS, default="body")
+    __annotations__.update({"opens_" + p: bpy.props.EnumProperty(name=PART_NAMES[p], items=(BREAKS if p.startswith("extra_") else USUAL) + OPENS,
+                                                                description="How it opens when its latch breaks") for p in CAN_OPEN})
     redo_materials: bpy.props.BoolProperty(name="Write the materials again", description="Throws away changes made to them in s&box")
     redo_prefab: bpy.props.BoolProperty(name="Write the prefab again", description="Throws away changes made to it in s&box: seats, lamps, handling")
     report: bpy.props.CollectionProperty(type=CrashCarsLine)
@@ -1198,6 +1340,15 @@ class CRASHCARS_PT_parts(CrashCarsPanel, bpy.types.Panel):
                     row.operator("crash_cars.select_part", text=f"{len(parts[p])} object(s)", emboss=False).part = p
                 else:
                     row.label(text="needed")
+        can = [p for p in CAN_OPEN if p in parts]
+        if can:
+            l.label(text="How they open")
+            col = l.column(align=True)
+            for p in can:
+                row = col.row(align=True)
+                row.label(text=PART_NAMES[p])
+                row.prop(s, "opens_" + p, text="")
+                row.operator("crash_cars.hinge", text="", icon="EMPTY_SINGLE_ARROW" if hinge_marker(p) else "ADD").part = p
 
 
 class CRASHCARS_PT_materials(CrashCarsPanel, bpy.types.Panel):
@@ -1250,7 +1401,7 @@ class CRASHCARS_PT_export(CrashCarsPanel, bpy.types.Panel):
 
 
 CLASSES = (
-    CrashCarsLine, CrashCarsSettings, CRASHCARS_OT_set_part, CRASHCARS_OT_from_names, CRASHCARS_OT_select_part, CRASHCARS_OT_markers, CRASHCARS_OT_check,
+    CrashCarsLine, CrashCarsSettings, CRASHCARS_OT_set_part, CRASHCARS_OT_from_names, CRASHCARS_OT_select_part, CRASHCARS_OT_markers, CRASHCARS_OT_hinge, CRASHCARS_OT_check,
     CRASHCARS_OT_export, CRASHCARS_PT_car, CRASHCARS_PT_parts, CRASHCARS_PT_materials, CRASHCARS_PT_driving, CRASHCARS_PT_export,
 )
 

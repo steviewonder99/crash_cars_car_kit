@@ -14,6 +14,8 @@ Your car is its own addon on the Workshop, with your name on it. You need to be 
 
 `docs` is the guide.
 
+Your model doesn't need to have every part. Two doors, four doors, no trunk, gullwings, it all works, and a car that is only a body and four wheels does too.
+
 No AI is needed for any of it, and no coding either. If you'd rather not use the Blender add-on, everything it does can be done by hand too, see [By hand](docs/3-by-hand.md).
 
 ## The short version

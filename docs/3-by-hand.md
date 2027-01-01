@@ -23,8 +23,12 @@ Save them as `Assets/cars/<id>/models/<id>_<part>.fbx`. These are the names Cras
 | Front and back | `hood`, `trunk`, `bumper_f`, `bumper_r`, `spoiler` |
 | Doors | `door_l`, `door_r`, `door_rl`, `door_rr`, van doors `barn_l`, `barn_r` |
 | Sides | `mirror_l`, `mirror_r`, `fender_fl`, `fender_fr`, `fender_rl`, `fender_rr` |
-| Anything else that comes off | `extra_1`, `extra_2`, `extra_3` |
+| Anything else that comes off | `extra_1` to `extra_6` |
 | Stay on, but separate models | `glass`, `headlights`, `taillights` |
+
+Only the ones behind Needed have to be there. Leave out what your car doesn't have, or what you'd rather keep in the body. Other names don't work, the game skips them. Need a third pair of doors? Use extras and give them a hinge, see [Hinges](4-in-the-editor.md#hinges).
+
+Is there only one wheel model? Save it as `wheel_fl` and put the distance to the rear axle in **Rear Axle X** on Custom Car later, in inches from the car's middle, as a minus number. The game then uses that wheel four times.
 
 Now each FBX needs a `.vmdl` with the same name next to it. Copy `crash_cars_kit/part_template.vmdl.txt`, rename it to `<id>_<part>.vmdl` and open it in a text editor. Replace `CARID` and `PART`, and fill in the materials: `from` is the material's name in Blender with `.vmat` behind it, `to` is the material file in your project. Copy or remove those blocks until there's one for each material on the part.
 
@@ -42,6 +46,8 @@ Copy `crash_cars_kit/starter.prefab` to `Assets/cars/<id>/<id>.prefab`. Open it 
 - **Custom Car**: Folder is `cars/<id>/models/`, Prefix is `<id>_`
 - **Custom Car**: Panels is the list of parts that can come off, with commas, like `hood, trunk, door_l, door_r`
 - **Custom Car**: Pieces is the separate models that stay on, like `glass, headlights, taillights`. If one belongs to a panel, say so: `taillights on trunk`
+- **Custom Car**: On Body is for a mirror that sits on the fender instead of the door, or a spoiler on the roof instead of the trunk. Put their names in it, like `mirror_l, mirror_r`, or they swing along with the door
+- **Custom Car**: Fixed Panels are parts from Panels that should never come off by themselves. Usually empty
 
 The car shows up in the prefab as soon as the names are right.
 

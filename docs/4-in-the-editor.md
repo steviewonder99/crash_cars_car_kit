@@ -2,7 +2,7 @@
 
 Double click your car's prefab. The car is drawn from its models, with coloured balls on the lamp and engine points and seats inside. If parts are missing, their names in Custom Car don't match the files.
 
-**Crash Cars Editor Preview** on the top object has three switches: Show Car, See Through (handy for the engine and seats) and Show Points.
+**Crash Cars Editor Preview** on the top object has four switches: Show Car, See Through (handy for the engine and seats), Show Points, and Show Open, which opens all the doors so you can see where they hinge.
 
 ## Seats
 
@@ -27,6 +27,25 @@ These points make the beams and the glow. The lamp's own surface lighting up is 
 
 A police car needs Police ticked on Custom Car, and points of the kinds Police Red, Police Blue and Police White on its light bar.
 
+## Hinges
+
+The game works out by itself where doors, the hood and the trunk are hinged. To change one, add an empty object to the car (next to the lamps and seats) and give it a **Car Hinge** component. If you picked something under How they open in the Blender add-on, it's already there.
+
+Part is the part's name, like `door_l`. Opens is how:
+
+- Front Edge, Rear Edge, Left Edge, Right Edge, Top Edge and Bottom Edge put the hinge on that side of the part
+- Scissor swings a door up around its front corner
+- Slide moves it back along the car
+- Red Arrow turns it around the red arrow of the object, for everything else
+
+Leave the object at 0, 0, 0 and the game finds the spot on that edge. Move it, and the hinge is right there. Furthest is how far it opens in degrees, or in inches for a sliding door, and 0 is the usual amount.
+
+Turn on **Show Open** in the preview while you do this. If a door goes through the body, the hinge is too far in. If it opens the wrong way with Red Arrow, turn the object around.
+
+An edge only works if the part can turn on it. A hood lies flat, so it has no top edge. The console says so when you press play, and the part opens the usual way. Bumpers and fenders can't have a hinge, they hang from whichever end wasn't hit.
+
+To move a part itself, move it in your 3D program and export again. Its place is in the model, not in the prefab.
+
 ## How it drives
 
 **Burnout Car** has all the numbers: engine, gearing, suspension, handling, handbrake. 0 means Crash Cars decides, and for Front Drive Percent that's -1. Hover over a name to see what it does. The starter only has a top speed and weight filled in, which is a fine place to begin: how hard it pulls then goes by the engine you picked.
@@ -37,7 +56,9 @@ For more or less power change Acceleration: 300 is a family car, 500 a muscle ca
 
 ## Trying it
 
-Press play in the testing scene, open the spawn menu and look for Crash Cars in the entities. Drive it into something. Worth checking: every part comes off where it should, the windows break, the lamps work with L, reverse and brake, the Painter changes the colour, and getting out works on both sides.
+Press play in the testing scene, open the spawn menu and look for Crash Cars in the entities. Drive it into something. Worth checking: every part comes off where it should, the doors swing the right way, the windows break, the lamps work with L, reverse and brake, the Painter changes the colour, and getting out works on both sides.
+
+Keep an eye on the console too. If a name in Custom Car doesn't match anything, there's a warning that starts with Custom Car.
 
 If you change the prefab while playing, cars that are already spawned can break. Stop first.
 

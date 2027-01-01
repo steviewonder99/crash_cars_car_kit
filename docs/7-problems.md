@@ -4,7 +4,13 @@
 
 **The prefab is empty.** Folder and Prefix on Custom Car have to match the files exactly. Folder starts at `cars/`, not at `Assets/`, and Prefix ends with `_`.
 
-**One part is missing.** Its name isn't in Panels (or Pieces), or it's spelled differently from the file.
+**There's no Car Hinge component, or the doors ignore it.** That one is newer than the rest of Crash Cars. Restart s&box so Steam can update it.
+
+**One part is missing.** Its name isn't in Panels (or Pieces), it's spelled differently from the file, or it's not one of the names the game knows. The console tells you which one when you press play.
+
+**A door opens the wrong way or goes through the body.** Give it a [Car Hinge](4-in-the-editor.md#hinges) and turn on Show Open to see what it does.
+
+**A mirror swings with the door, but it sits on the fender.** Put its name in On Body on Custom Car. The same goes for a spoiler on the roof.
 
 **The car is tiny, huge, on its side or backwards.** With the add-on: check Size and Front of the car, then export again. By hand: `import_scale` and `import_rotation` in the .vmdl files, see [By hand](3-by-hand.md).
 
