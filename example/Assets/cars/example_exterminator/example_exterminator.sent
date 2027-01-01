@@ -1,0 +1,10 @@
+{
+  "Prefab": "cars/example_exterminator/example_exterminator.prefab",
+  "Title": "Example Exterminator",
+  "Description": "The example car of the Crash Cars car kit. Model by Daniel Zhabotinsky (CC BY 4.0).",
+  "Category": "Crash Cars",
+  "IncludeCode": true,
+  "Developer": false,
+  "__references": [],
+  "__version": 0
+}

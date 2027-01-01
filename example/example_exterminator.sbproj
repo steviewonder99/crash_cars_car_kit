@@ -1,0 +1,19 @@
+{
+  "Title": "Crash Cars Example Exterminator",
+  "Type": "addon",
+  "Org": "local",
+  "Ident": "example_exterminator",
+  "Schema": 1,
+  "IncludeSourceFiles": false,
+  "Resources": null,
+  "PublishUsedAssetsOnly": false,
+  "PackageReferences": [],
+  "EditorReferences": null,
+  "Mounts": null,
+  "IsStandaloneOnly": false,
+  "Metadata": {
+    "StartupScene": "scenes/example_exterminator_test.scene",
+    "ParentPackage": "facepunch.sandbox",
+    "WorkshopTags": []
+  }
+}

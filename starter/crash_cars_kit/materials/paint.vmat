@@ -1,0 +1,16 @@
+// Body paint: takes the car's colour, the Painter's finishes, creases and scratches. Keep TextureColor white or very light, the colour is laid over it
+Layer0
+{
+	shader "cars/CARID/materials/kit/carkit_paint.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/CARID/materials/kit/white.tga"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	g_vColorTint "[1 1 1 0]"
+	g_flModelTintAmount "1"
+	g_flMetalness "0.05"
+	g_flRoughness "0.08"
+	g_flTakesFinish "1"
+	g_flDamageBoxSize "80"
+	g_flCrumpleStrength "1"
+}

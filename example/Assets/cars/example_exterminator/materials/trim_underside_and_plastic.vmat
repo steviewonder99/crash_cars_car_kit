@@ -1,0 +1,16 @@
+// Underside and plastic: made by the Crash Cars Blender tool. Yours to change, it is not overwritten
+Layer0
+{
+	shader "cars/example_exterminator/materials/kit/carkit_trim.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/example_exterminator/materials/ucb_bottom_lt_dif.jpg"
+	TextureNormal "cars/example_exterminator/materials/ucb_bottom_lt_normal.png"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureRoughness "cars/example_exterminator/materials/ucb_bottom_lt_rough.jpg"
+	g_flRoughnessScaleFactor "1"
+	g_flMetalness "1"
+	g_vColorTint "[1 1 1 0]"
+	g_flModelTintAmount "0"
+	g_bFogEnabled "1"
+	TextureMetalness "cars/example_exterminator/materials/ucb_bottom_lt_met.jpg"
+}

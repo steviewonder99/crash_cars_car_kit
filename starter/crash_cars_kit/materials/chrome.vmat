@@ -1,0 +1,15 @@
+// Polished chrome
+Layer0
+{
+	shader "cars/CARID/materials/kit/carkit_trim.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/CARID/materials/kit/white.tga"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureRoughness "cars/CARID/materials/kit/smooth.tga"
+	g_flRoughnessScaleFactor "0.87"
+	g_flMetalness "1"
+	g_vColorTint "[0.82 0.82 0.83 0]"
+	g_flModelTintAmount "0"
+	g_bFogEnabled "1"
+}

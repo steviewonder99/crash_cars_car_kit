@@ -1,0 +1,15 @@
+// Turn signals: made by the Crash Cars Blender tool. Yours to change, it is not overwritten
+Layer0
+{
+	shader "cars/example_exterminator/materials/kit/carkit_trim.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/example_exterminator/materials/ucb_lights_and_glass_dif.jpg"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureRoughness "cars/example_exterminator/materials/trim_turn_signals_rough.png"
+	g_flRoughnessScaleFactor "1"
+	g_flMetalness "0.000"
+	g_vColorTint "[1 1 1 0]"
+	g_flModelTintAmount "0"
+	g_bFogEnabled "1"
+}

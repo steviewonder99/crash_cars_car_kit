@@ -1,0 +1,16 @@
+// Wheel: made by the Crash Cars Blender tool. Yours to change, it is not overwritten
+Layer0
+{
+	shader "cars/example_exterminator/materials/kit/carkit_wheel.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/example_exterminator/materials/rb1c_tire_1k_dif.jpg"
+	TextureNormal "cars/example_exterminator/materials/rb1c_tire_1k_normal.png"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureRoughness "cars/example_exterminator/materials/rb1c_tire_1k_rough.jpg"
+	g_flRoughnessScaleFactor "1"
+	g_flMetalness "0.000"
+	g_vColorTint "[1 1 1 0]"
+	g_flModelTintAmount "1"
+	g_flRimBase "0.75"
+	g_vRimAreaA "[0.835 0 1 0.81]"
+}

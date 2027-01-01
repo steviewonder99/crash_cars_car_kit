@@ -1,0 +1,19 @@
+// Clear cover over a lamp. lamp in the name keeps it from being taken for a window
+Layer0
+{
+	shader "cars/CARID/materials/kit/carkit_glass.shader"
+	F_RENDER_BACKFACES 0
+	g_bFogEnabled "1"
+	AlbedoAbsorption "0.200"
+	g_flBlurAmount "0.000"
+	g_flRefractionStrength "1.002"
+	g_flTintColor "[1 1 1 0]"
+	TextureColor "cars/CARID/materials/kit/glass_tint.tga"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "cars/CARID/materials/kit/smooth.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureMetalness "materials/default/default_metal.tga"
+	TextureBlendMask "materials/default/default_blend.tga"
+	TextureTintMask "materials/default/default.tga"
+	TextureTranslucency "materials/default/default_trans.tga"
+}

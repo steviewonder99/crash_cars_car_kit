@@ -1,0 +1,12 @@
+.sbox/
+.bin/
+obj/
+bin/
+*_c
+*.generated.*
+*.blend1
+*.csproj
+*.sln
+*.slnx
+Properties/
+__pycache__/

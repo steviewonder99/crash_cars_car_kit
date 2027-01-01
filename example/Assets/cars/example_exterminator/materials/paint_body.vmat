@@ -1,0 +1,16 @@
+// Body paint: made by the Crash Cars Blender tool. Yours to change, it is not overwritten
+Layer0
+{
+	shader "cars/example_exterminator/materials/kit/carkit_paint.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/example_exterminator/materials/generic_bodymat_dif.jpg"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	g_vColorTint "[1 1 1 0]"
+	g_flModelTintAmount "1"
+	g_flMetalness "0.05"
+	g_flRoughness "0.08"
+	g_flTakesFinish "1"
+	g_flDamageBoxSize "80"
+	g_flCrumpleStrength "1"
+}

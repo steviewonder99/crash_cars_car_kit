@@ -1,0 +1,19 @@
+{
+  "Title": "My Crash Cars Car",
+  "Type": "addon",
+  "Org": "local",
+  "Ident": "my_crash_car",
+  "Schema": 1,
+  "IncludeSourceFiles": false,
+  "Resources": null,
+  "PublishUsedAssetsOnly": false,
+  "PackageReferences": [],
+  "EditorReferences": null,
+  "Mounts": null,
+  "IsStandaloneOnly": false,
+  "Metadata": {
+    "StartupScene": "scenes/my_crash_car_test.scene",
+    "ParentPackage": "facepunch.sandbox",
+    "WorkshopTags": []
+  }
+}

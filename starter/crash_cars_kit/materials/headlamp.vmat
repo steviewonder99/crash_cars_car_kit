@@ -1,0 +1,20 @@
+// Lights up with the headlights: g_flGlowHead is how bright, 0 to 30. g_flGlowPattern is how much of the picture shows in the light, 0 = plain white
+Layer0
+{
+	shader "cars/CARID/materials/kit/carkit_lamp.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/CARID/materials/kit/white.tga"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureRoughness "materials/default/default_rough.tga"
+	g_flRoughnessScaleFactor "0.35"
+	g_flMetalness "0"
+	g_vColorTint "[1 1 1 0]"
+	g_flModelTintAmount "0"
+	g_bFogEnabled "1"
+	g_flGlowMasked "1"
+	TextureGlowMask "cars/CARID/materials/kit/glow_head.tga"
+	g_vGlowHeadColor "[1 0.95 0.85 0]"
+	g_flGlowPattern "0.85"
+	g_flGlowHead "6"
+}

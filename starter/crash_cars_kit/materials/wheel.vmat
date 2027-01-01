@@ -1,0 +1,16 @@
+// Rims and tires. The Painter only takes the rim: g_vRimAreaA is where the rim is on the picture (left, top, right, bottom, 0 to 1), all zeros = the whole picture
+Layer0
+{
+	shader "cars/CARID/materials/kit/carkit_wheel.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/CARID/materials/kit/white.tga"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureRoughness "materials/default/default_rough.tga"
+	g_flRoughnessScaleFactor "1"
+	g_flMetalness "0"
+	g_vColorTint "[1 1 1 0]"
+	g_flModelTintAmount "1"
+	g_flRimBase "0.75"
+	g_vRimAreaA "[0 0 0 0]"
+}

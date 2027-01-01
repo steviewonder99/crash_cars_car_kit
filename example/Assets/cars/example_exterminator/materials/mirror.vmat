@@ -1,0 +1,15 @@
+// Mirror: made by the Crash Cars Blender tool. Yours to change, it is not overwritten
+Layer0
+{
+	shader "cars/example_exterminator/materials/kit/carkit_trim.shader"
+	F_RENDER_BACKFACES 0
+	TextureColor "cars/example_exterminator/materials/kit/white.tga"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+	TextureRoughness "cars/example_exterminator/materials/kit/smooth.tga"
+	g_flRoughnessScaleFactor "1.25"
+	g_flMetalness "1"
+	g_vColorTint "[0.88 0.89 0.9 0]"
+	g_flModelTintAmount "0"
+	g_bFogEnabled "1"
+}
